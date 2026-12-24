@@ -25,12 +25,12 @@ body{font:13px/1.6 "Courier New",monospace;display:flex;flex-direction:column;ov
 #bar.ok i{background:#16a34a}
 #pct{position:absolute;right:8px;top:-18px;font-size:10px;color:#666;letter-spacing:1px}
 #main{flex:1 1 auto;overflow-y:auto;padding:18px}
-#run{display:block;width:100%;padding:16px;font:inherit;font-size:15px;letter-spacing:2px;font-weight:700;
+#btn-run{display:block;width:100%;padding:16px;font:inherit;font-size:15px;letter-spacing:2px;font-weight:700;
   background:#000;color:#fff;border:1px solid #000;border-radius:6px;cursor:pointer;
   transition:background .15s,border-color .15s,color .15s}
-#run:hover:not(:disabled){background:#222;border-color:#222}
-#run:disabled{opacity:.5;cursor:wait}
-#run.active{background:#fff;color:#000;border-color:#000}
+#btn-run:hover:not(:disabled){background:#222;border-color:#222}
+#btn-run:disabled{opacity:.5;cursor:wait}
+#btn-run.active{background:#fff;color:#000;border-color:#000}
 #errs{margin-top:14px;padding:10px 12px;background:#fafafa;border:1px solid #ddd;border-radius:4px;
   font-size:12px;line-height:1.7;white-space:pre-wrap;word-break:break-word;
   max-height:calc(100vh - 300px);overflow-y:auto;color:#555}
@@ -48,7 +48,6 @@ body{font:13px/1.6 "Courier New",monospace;display:flex;flex-direction:column;ov
 <body>
 <div id="hdr">
   <div class="logo">
-    <!-- SHNB mustache logo -->
     <svg width="44" height="24" viewBox="0 0 100 55" aria-hidden="true">
       <path d="M6 18 C10 14 18 10 26 10 C36 10 44 16 50 24 C56 16 64 10 74 10 C82 10 90 14 94 18 C94 24 86 32 76 34 C64 36 56 30 50 26 C44 30 36 36 24 34 C14 32 6 24 6 18 Z" fill="#000"/>
     </svg>
@@ -58,15 +57,27 @@ body{font:13px/1.6 "Courier New",monospace;display:flex;flex-direction:column;ov
 </div>
 <div id="bar"><i id="fill"></i><span id="pct">0%</span></div>
 <div id="main">
-  <button id="run" type="button">RUN GOLDHEN</button>
+  <button id="btn-run" type="button">RUN GOLDHEN</button>
   <div id="errs"></div>
   <button id="clear" type="button">CLEAR</button>
 </div>
 <div id="foot">© SHNB</div>
-<script>
-/* ===================== UI + LOG + LOADER ===================== */
 
-var __PMAP = { /* الصق هنا __PMAP الأصلي كما هو */ };
+<script>
+/* ===================== 1) كود الاستغلال الأصلي ===================== */
+/* الصق هنا كامل كود الاستغلال القديم:
+   - var __PMAP = {...};
+   - function hx(...)
+   - var ctx=null, ...
+   - function swarm() {...}
+   - function installThen(...)
+   - function newFamilyIn(...)
+   - function run() { ... }  // كامل من البداية إلى آخر }
+*/
+</script>
+
+<script>
+/* ===================== 2) الواجهة + السجل + محمل GoldHEN ===================== */
 
 var __lastP = -1;
 var __errsEl = document.getElementById("errs");
@@ -74,7 +85,7 @@ var __stEl   = document.getElementById("hdr-st");
 var __barEl  = document.getElementById("bar");
 var __fillEl = document.getElementById("fill");
 var __pctEl  = document.getElementById("pct");
-var __runEl  = document.getElementById("run");
+var __runEl  = document.getElementById("btn-run");
 var __running = false;
 
 function __ts(){
@@ -100,12 +111,14 @@ function __setProgress(p){
   if(__fillEl) __fillEl.style.width = p + "%";
   if(__pctEl) __pctEl.textContent = p + "%";
 }
+
+/* نستبدل plog القديمة بالجديدة (لو الكود الأصلي عرّفها، هذه تتجاوزها) */
 function plog(tag, detail){
   try{
     if(detail !== undefined && detail !== null && String(detail).length){
       __append(tag + " — " + String(detail), "dim");
     }
-    var p = __PMAP[tag];
+    var p = (typeof __PMAP !== "undefined") ? __PMAP[tag] : undefined;
     if(p === undefined) return;
     if(p === 0){
       __lastP = 0;
@@ -145,7 +158,6 @@ document.getElementById("clear").addEventListener("click", function(){
   __setStatus("READY", "");
 });
 
-/* ===================== goldhen.bin loader ===================== */
 function loadGoldHen(){
   return new Promise(function(resolve, reject){
     var CHUNK = 65536;
@@ -210,7 +222,6 @@ function loadGoldHenXHR(resolve, reject){
   }catch(e){ reject(e); }
 }
 
-/* ===================== RUN ===================== */
 __runEl.addEventListener("click", function(){
   if(__running) return;
   __running = true;
@@ -223,8 +234,11 @@ __runEl.addEventListener("click", function(){
   if(__barEl) __barEl.className = "";
   __append("=== START ===", "head");
 
-  try{ run(); }
-  catch(e){ __fail("run() threw: " + e); return; }
+  try{
+    if(typeof window.run === "function") run();
+    else if(typeof run === "function") run();
+    else throw new Error("run() not defined — paste exploit code in section 1");
+  }catch(e){ __fail("run() threw: " + e); return; }
 
   var waited = 0;
   var iv = setInterval(function(){
@@ -245,11 +259,5 @@ __runEl.addEventListener("click", function(){
   }, 200);
 });
 </script>
-
-<!-- >>> EXPLOIT CODE HERE <<<
-     الصق هنا كل كود الاستغلال الأصلي (من بعد تعريف __PMAP إلى نهاية run())
-     داخل <script> ... </script>، بما فيه الجزء المفقود بعد hi4=qRead
--->
-
 </body>
 </html>
