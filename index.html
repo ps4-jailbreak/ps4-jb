@@ -1,208 +1,130 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PS4 Host — index.html مع سجل التشخيص وSHA-256</title>
-  <style>
-    :root {
-      --bg: #0b0f14;
-      --panel: #131922;
-      --panel-2: #0d1218;
-      --text: #e6edf3;
-      --muted: #9aa7b6;
-      --accent: #2f81f7;
-      --border: #26303d;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      padding: 20px;
-    }
-    .wrap {
-      max-width: 860px;
-      margin: 0 auto;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
-    }
-    h1 { margin: 0 0 6px; font-size: 1.35rem; }
-    .sub { margin: 0 0 16px; color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
-    .alert {
-      background: rgba(248, 81, 73, 0.12);
-      border: 1px solid rgba(248, 81, 73, 0.45);
-      color: #ffa198;
-      padding: 12px 14px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-      font-size: 0.93rem;
-      line-height: 1.5;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    button, .file-label {
-      border: 0;
-      border-radius: 10px;
-      padding: 11px 15px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-      background: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    button.secondary, .file-label { background: #26303d; }
-    button:focus-visible, .file-label:focus-within { outline: 3px solid #79c0ff; }
-    input[type="file"] { display: none; }
-    .log-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.84rem;
-      line-height: 1.65;
-      white-space: pre-wrap;
-      direction: ltr;
-      text-align: left;
-      max-height: 400px;
-      overflow: auto;
-    }
-    .note {
-      margin-top: 12px;
-      color: var(--muted);
-      font-size: 0.85rem;
-      line-height: 1.5;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b10">
+<title>GoldHEN | PS4 Host</title>
+<style>
+:root{color-scheme:dark;--bg:#080b10;--panel:#111720;--line:#263241;--text:#f4f7fb;--muted:#9ba9b9;--blue:#1687ff;--green:#35d39a;--red:#ff6874}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#17304a 0,transparent 55%),var(--bg);color:var(--text);font-family:Arial,system-ui,sans-serif;padding:22px 14px}
+main{width:min(100%,520px);margin:0 auto}
+header{text-align:center;padding:25px 12px 20px}
+.logo{width:66px;height:66px;margin:0 auto 14px;border:1px solid #31506c;border-radius:20px;display:grid;place-items:center;background:#102238;color:#69b5ff;font-size:28px;font-weight:800;box-shadow:0 10px 35px #0008}
+h1{font-size:25px;letter-spacing:.4px;margin:0}
+.sub{margin:9px 0 0;color:var(--muted);font-size:13px}
+.panel{background:linear-gradient(160deg,#151e29,#0e141c);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 50px #0006}
+.status{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b1118;margin-bottom:16px}
+.dot{width:9px;height:9px;border-radius:50%;background:#e7b34b;box-shadow:0 0 12px #e7b34b66;flex:none}
+.status strong{font-size:13px}
+.status small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+#launch{width:100%;min-height:58px;border:0;border-radius:13px;background:linear-gradient(100deg,#0879ef,#20a3ff);color:white;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px #0879ef35}
+#launch:disabled{opacity:.65;cursor:wait}
+#launch:focus-visible{outline:3px solid #a8d7ff;outline-offset:3px}
+.hint{color:var(--muted);font-size:12px;line-height:1.7;text-align:center;margin:12px 4px 0}
+.result{display:none;margin-top:16px;padding:13px;border-radius:12px;border:1px solid #63343b;background:#241419;color:#ffb7bd;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.result.show{display:block}
+.tools{display:flex;gap:9px;margin-top:14px}
+.tools button{flex:1;background:#202c3a;color:#dce8f5;border:1px solid #314255;border-radius:10px;padding:11px 8px;font-size:12px;font-weight:700}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:13px}
+summary{color:#c6d4e3;font-size:12px;cursor:pointer}
+pre{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#080d13;border:1px solid #202b38;border-radius:10px;padding:11px;color:#9fb2c8;font-size:10px;line-height:1.6;max-height:180px;overflow:auto}
+footer{text-align:center;color:#667587;font-size:10px;padding:18px 8px}
+</style>
 </head>
 <body>
-  <main class="wrap">
-    <h1>واجهة index.html + سجل السبب + SHA-256</h1>
-    <p class="sub">
-      تأكيد: لم يتم حذف أي ملف من الجلسة أو من جهازك. يمكنك فحص الملفات المجاورة عبر خادم محلي أو اختيار ملفات محلية (مثل الملف الثنائي غير المسمّى) لحساب SHA-256 وإضافته إلى السجل.
-    </p>
-    <div class="alert">
-      سبب الخطأ: التركيبة الحالية لا تتضمن حزمة GoldHEN أو استغلال نواة متوافقًا مع 14.05؛ تعديل الواجهة وحده لا يفعّل التهكير.
-    </div>
-    <div class="actions">
-      <button id="verifyBtn" type="button">فحص + SHA-256 للملفات المجاورة</button>
-      <label class="file-label" for="localFilesInput">
-        اختيار ملفات محلية (SHA-256)
-        <input id="localFilesInput" type="file" multiple />
-      </label>
-      <button id="copyBtn" class="secondary" type="button">نسخ السجل</button>
-      <button id="downloadBtn" class="secondary" type="button">تنزيل diagnostic-log.txt</button>
-    </div>
-    <pre id="logOutput" class="log-box" aria-live="polite"></pre>
-    <p class="note" id="actionStatus"></p>
-  </main>
-
-  <script>
-    const INITIAL_LOG = [
-      "[INFO] Session file-deletion check: NO files were deleted by the assistant (read-only analysis).",
-      "[WARN] Error reported: 'there not enough free system memory' on attempted 14.05 GoldHEN host.",
-      "[AUDIT] rpc_worker.js -> High-risk ARW/memory-pivot primitives (Math.expm1 / Worker); NOT a verified 14.05 GoldHEN payload.",
-      "[AUDIT] netlify-hud.js -> Netlify iframe HUD script; unrelated to PS4 kernel/HEN privilege escalation.",
-      "[AUDIT] Unnamed binary -> Unreadable/corrupted or truncated bytes; unsafe to wire as a payload.",
-      "[ROOT-CAUSE] Missing compatible kernel exploit & signed/verified GoldHEN build for 14.05; UI/index changes alone cannot fix this."
-    ];
-
-    const logOutput = document.getElementById("logOutput");
-    const actionStatus = document.getElementById("actionStatus");
-    let entries = [...INITIAL_LOG];
-
-    function renderLog() {
-      logOutput.textContent = entries.join("\n");
-    }
-
-    function addEntry(level, msg) {
-      const ts = new Date().toISOString();
-      entries.push(`[${ts}] [${level}] ${msg}`);
-      renderLog();
-    }
-
-    function bufferToHex(buffer) {
-      const bytes = new Uint8Array(buffer);
-      return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    async function sha256Buffer(arrayBuffer) {
-      if (!window.crypto || !window.crypto.subtle) {
-        throw new Error("Web Crypto API (crypto.subtle) requires HTTPS or localhost.");
-      }
-      const digest = await window.crypto.subtle.digest("SHA-256", arrayBuffer);
-      return bufferToHex(digest);
-    }
-
-    document.getElementById("verifyBtn").addEventListener("click", async () => {
-      const targets = ["rpc_worker.js", "netlify-hud.js"];
-      for (const name of targets) {
-        try {
-          const res = await fetch(`./${name}`, { cache: "no-store" });
-          if (!res.ok) {
-            addEntry("CHECK-MISS", `${name}: HTTP ${res.status} (presence check only)`);
-            continue;
-          }
-          const buf = await res.arrayBuffer();
-          const hash = await sha256Buffer(buf);
-          addEntry("SHA-256", `${name} (${buf.byteLength} bytes) -> ${hash}`);
-        } catch (err) {
-          addEntry("CHECK-ERR", `${name}: unreachable or Web Crypto unavailable (${err.message || err})`);
-        }
-      }
-      actionStatus.textContent = "اكتمل فحص الملفات المجاورة وتحديث SHA-256 في السجل.";
-    });
-
-    document.getElementById("localFilesInput").addEventListener("change", async (event) => {
-      const files = Array.from(event.target.files || []);
-      if (!files.length) return;
-
-      for (const file of files) {
-        try {
-          const buf = await file.arrayBuffer();
-          const hash = await sha256Buffer(buf);
-          addEntry("LOCAL-SHA-256", `${file.name} (${file.size} bytes) -> ${hash}`);
-        } catch (err) {
-          addEntry("LOCAL-ERR", `${file.name}: failed to compute SHA-256 (${err.message || err})`);
-        }
-      }
-      actionStatus.textContent = `تمت إضافة SHA-256 لعدد ${files.length} ملف محلي إلى السجل.`;
-      event.target.value = "";
-    });
-
-    document.getElementById("copyBtn").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(entries.join("\n"));
-        actionStatus.textContent = "تم نسخ السجل (شامل SHA-256) إلى الحافظة.";
-      } catch {
-        actionStatus.textContent = "تعذر النسخ التلقائي؛ حدد النص داخل صندوق السجل وانسخه يدويًا.";
-      }
-    });
-
-    document.getElementById("downloadBtn").addEventListener("click", () => {
-      const blob = new Blob([entries.join("\n") + "\n"], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "diagnostic-log.txt";
-      a.click();
-      URL.revokeObjectURL(url);
-      actionStatus.textContent = "تم تنزيل diagnostic-log.txt مع قيم SHA-256.";
-    });
-
-    renderLog();
-  </script>
+<main>
+<header>
+<div class="logo">H</div>
+<h1>GoldHEN Host</h1>
+<p class="sub">PS4 · Firmware 14.05</p>
+</header>
+<section class="panel">
+<div class="status"><span class="dot" id="dot"></span><div><strong id="statusTitle">جاهز للفحص</strong><small id="statusText">اضغط الزر لفحص الملفات قبل المتابعة</small></div></div>
+<button id="launch" type="button">فحص GoldHEN</button>
+<p class="hint">فحص خفيف لا يحمّل ملفات كبيرة إلى الذاكرة ولا يشغّل كود استغلال غير متحقق منه.</p>
+<div class="result" id="result" role="status" aria-live="polite"></div>
+<div class="tools">
+<button id="copy" type="button">نسخ التقرير</button>
+<button id="clear" type="button">مسح التقرير</button>
+</div>
+<details>
+<summary>سجل التشخيص</summary>
+<pre id="log">[INFO] Host interface initialized.</pre>
+</details>
+</section>
+<footer>واجهة تشخيص خفيفة · لا يوجد استغلال مضمّن في هذه الصفحة</footer>
+</main>
+<script>
+(function(){
+'use strict';
+var button=document.getElementById('launch');
+var result=document.getElementById('result');
+var title=document.getElementById('statusTitle');
+var statusText=document.getElementById('statusText');
+var dot=document.getElementById('dot');
+var log=document.getElementById('log');
+var report=['[INFO] Host interface initialized.'];
+function add(message){report.push(message);if(report.length>40)report.shift();log.textContent=report.join('\\n');}
+function show(message){result.textContent=message;result.classList.add('show');}
+function setStatus(kind,t,s){
+ title.textContent=t;statusText.textContent=s;
+ dot.style.background=kind==='ok'?'#35d39a':kind==='bad'?'#ff6874':'#e7b34b';
+ dot.style.boxShadow='0 0 12px '+(kind==='ok'?'#35d39a66':kind==='bad'?'#ff687466':'#e7b34b66');
+}
+async function checkFile(path){
+ var controller=typeof AbortController!=='undefined'?new AbortController():null;
+ var timer=controller?setTimeout(function(){controller.abort();},5000):null;
+ try{
+  var response=await fetch('./'+path,{method:'HEAD',cache:'no-store',signal:controller?controller.signal:undefined});
+  return {ok:response.ok,status:response.status};
+ }finally{if(timer)clearTimeout(timer);}
+}
+button.addEventListener('click',async function(){
+ button.disabled=true;button.textContent='جارٍ الفحص…';result.classList.remove('show');
+ setStatus('wait','جارٍ فحص الملفات','يتم التحقق دون تحميل الحمولة إلى الذاكرة');
+ add('[CHECK] Starting lightweight file checks.');
+ try{
+  var names=['goldhen.bin','rpc_worker.js'];
+  var outcomes=[];
+  for(var i=0;i<names.length;i++){
+   try{
+    var r=await checkFile(names[i]);
+    outcomes.push(names[i]+': '+(r.ok?'FOUND':'HTTP '+r.status));
+    add('[FILE] '+outcomes[outcomes.length-1]);
+   }catch(e){
+    outcomes.push(names[i]+': CHECK FAILED');
+    add('[WARN] '+names[i]+' check failed: '+(e&&e.message?e.message:'network error'));
+   }
+  }
+  var payload=outcomes[0].indexOf('FOUND')!==-1;
+  var worker=outcomes[1].indexOf('FOUND')!==-1;
+  if(payload&&worker){
+   setStatus('bad','الملفات موجودة — المشغّل غير مؤكد','تم العثور على الملفات، لكن لا يوجد في index.html مشغّل استغلال موثّق لإصدار 14.05.');
+   show('تم العثور على goldhen.bin و rpc_worker.js. هذا لا يثبت توافقهما مع 14.05. سبب Not enough memory لا يمكن إصلاحه بتغيير التصميم فقط؛ يلزم مشغّل واستغلال متوافقان ومتحقق منهما. لم يتم تشغيل أي ملف.');
+  }else{
+   setStatus('bad','ملفات مطلوبة غير متاحة','تعذّر العثور على جميع الملفات المطلوبة في نفس مسار الصفحة.');
+   show('نتيجة الفحص: '+outcomes.join(' | ')+'. تأكد أن الملفات موجودة بجانب index.html وأن الاستضافة تسمح بالوصول إليها.');
+  }
+ }catch(e){
+  setStatus('bad','تعذّر إكمال الفحص','تحقق من اتصال الصفحة والاستضافة ثم أعد المحاولة.');
+  show('فشل الفحص: '+(e&&e.message?e.message:'خطأ غير معروف'));
+  add('[ERROR] '+(e&&e.message?e.message:'unknown error'));
+ }finally{
+  button.disabled=false;button.textContent='إعادة فحص GoldHEN';
+ }
+});
+document.getElementById('copy').addEventListener('click',function(){
+ var value=report.join('\\n');
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(value).then(function(){statusText.textContent='تم نسخ سجل التشخيص';}).catch(function(){show(value);});
+ }else{show(value);}
+});
+document.getElementById('clear').addEventListener('click',function(){
+ report=['[INFO] Report cleared.'];log.textContent=report[0];result.classList.remove('show');setStatus('wait','تم مسح السجل','اضغط الزر لإعادة الفحص');
+});
+})();
+</script>
 </body>
 </html>
