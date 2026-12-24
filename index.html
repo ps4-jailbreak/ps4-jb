@@ -1,263 +1,208 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SHNB 14.05</title>
-<style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;background:#fff;color:#000}
-body{font:13px/1.6 "Courier New",monospace;display:flex;flex-direction:column;overflow:hidden}
-#hdr{padding:14px 18px;border-bottom:1px solid #ddd;display:flex;align-items:center;gap:12px;flex:0 0 auto}
-#hdr .logo{display:flex;align-items:center;gap:10px}
-#hdr .logo svg{display:block}
-#hdr b{font-size:15px;font-weight:700;letter-spacing:2px;color:#000}
-#hdr .st{margin-left:auto;font-size:11px;letter-spacing:1px;color:#666;padding:4px 10px;border:1px solid #ddd;border-radius:3px}
-#hdr .st.ok{color:#000;border-color:#000}
-#hdr .st.run{color:#b45309;border-color:#b45309}
-#hdr .st.bad{color:#dc2626;border-color:#dc2626}
-#bar{height:6px;background:#eee;flex:0 0 6px;position:relative;overflow:hidden}
-#bar i{display:block;height:100%;width:0;background:#000;transition:width .25s}
-#bar.bad i{background:#dc2626}
-#bar.ok i{background:#16a34a}
-#pct{position:absolute;right:8px;top:-18px;font-size:10px;color:#666;letter-spacing:1px}
-#main{flex:1 1 auto;overflow-y:auto;padding:18px}
-#btn-run{display:block;width:100%;padding:16px;font:inherit;font-size:15px;letter-spacing:2px;font-weight:700;
-  background:#000;color:#fff;border:1px solid #000;border-radius:6px;cursor:pointer;
-  transition:background .15s,border-color .15s,color .15s}
-#btn-run:hover:not(:disabled){background:#222;border-color:#222}
-#btn-run:disabled{opacity:.5;cursor:wait}
-#btn-run.active{background:#fff;color:#000;border-color:#000}
-#errs{margin-top:14px;padding:10px 12px;background:#fafafa;border:1px solid #ddd;border-radius:4px;
-  font-size:12px;line-height:1.7;white-space:pre-wrap;word-break:break-word;
-  max-height:calc(100vh - 300px);overflow-y:auto;color:#555}
-#errs .bad{color:#dc2626}
-#errs .ok{color:#16a34a}
-#errs .warn{color:#b45309}
-#errs .dim{color:#999}
-#errs .head{color:#000;font-weight:bold}
-#clear{margin-top:8px;padding:6px 12px;font:inherit;font-size:11px;letter-spacing:1px;
-  background:transparent;color:#666;border:1px solid #ddd;border-radius:4px;cursor:pointer}
-#clear:hover{color:#000;border-color:#000}
-#foot{padding:8px 18px;border-top:1px solid #ddd;color:#999;font-size:11px;letter-spacing:1px;flex:0 0 auto}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PS4 Host — index.html مع سجل التشخيص وSHA-256</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #131922;
+      --panel-2: #0d1218;
+      --text: #e6edf3;
+      --muted: #9aa7b6;
+      --accent: #2f81f7;
+      --border: #26303d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      padding: 20px;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    .sub { margin: 0 0 16px; color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
+    .alert {
+      background: rgba(248, 81, 73, 0.12);
+      border: 1px solid rgba(248, 81, 73, 0.45);
+      color: #ffa198;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.93rem;
+      line-height: 1.5;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    button, .file-label {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    button.secondary, .file-label { background: #26303d; }
+    button:focus-visible, .file-label:focus-within { outline: 3px solid #79c0ff; }
+    input[type="file"] { display: none; }
+    .log-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      direction: ltr;
+      text-align: left;
+      max-height: 400px;
+      overflow: auto;
+    }
+    .note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+  </style>
 </head>
 <body>
-<div id="hdr">
-  <div class="logo">
-    <svg width="44" height="24" viewBox="0 0 100 55" aria-hidden="true">
-      <path d="M6 18 C10 14 18 10 26 10 C36 10 44 16 50 24 C56 16 64 10 74 10 C82 10 90 14 94 18 C94 24 86 32 76 34 C64 36 56 30 50 26 C44 30 36 36 24 34 C14 32 6 24 6 18 Z" fill="#000"/>
-    </svg>
-    <b>SHNB 14.05</b>
-  </div>
-  <div id="hdr-st" class="st">READY</div>
-</div>
-<div id="bar"><i id="fill"></i><span id="pct">0%</span></div>
-<div id="main">
-  <button id="btn-run" type="button">RUN GOLDHEN</button>
-  <div id="errs"></div>
-  <button id="clear" type="button">CLEAR</button>
-</div>
-<div id="foot">© SHNB</div>
+  <main class="wrap">
+    <h1>واجهة index.html + سجل السبب + SHA-256</h1>
+    <p class="sub">
+      تأكيد: لم يتم حذف أي ملف من الجلسة أو من جهازك. يمكنك فحص الملفات المجاورة عبر خادم محلي أو اختيار ملفات محلية (مثل الملف الثنائي غير المسمّى) لحساب SHA-256 وإضافته إلى السجل.
+    </p>
+    <div class="alert">
+      سبب الخطأ: التركيبة الحالية لا تتضمن حزمة GoldHEN أو استغلال نواة متوافقًا مع 14.05؛ تعديل الواجهة وحده لا يفعّل التهكير.
+    </div>
+    <div class="actions">
+      <button id="verifyBtn" type="button">فحص + SHA-256 للملفات المجاورة</button>
+      <label class="file-label" for="localFilesInput">
+        اختيار ملفات محلية (SHA-256)
+        <input id="localFilesInput" type="file" multiple />
+      </label>
+      <button id="copyBtn" class="secondary" type="button">نسخ السجل</button>
+      <button id="downloadBtn" class="secondary" type="button">تنزيل diagnostic-log.txt</button>
+    </div>
+    <pre id="logOutput" class="log-box" aria-live="polite"></pre>
+    <p class="note" id="actionStatus"></p>
+  </main>
 
-<script>
-/* ===================== 1) كود الاستغلال الأصلي ===================== */
-/* الصق هنا كامل كود الاستغلال القديم:
-   - var __PMAP = {...};
-   - function hx(...)
-   - var ctx=null, ...
-   - function swarm() {...}
-   - function installThen(...)
-   - function newFamilyIn(...)
-   - function run() { ... }  // كامل من البداية إلى آخر }
-*/
-</script>
+  <script>
+    const INITIAL_LOG = [
+      "[INFO] Session file-deletion check: NO files were deleted by the assistant (read-only analysis).",
+      "[WARN] Error reported: 'there not enough free system memory' on attempted 14.05 GoldHEN host.",
+      "[AUDIT] rpc_worker.js -> High-risk ARW/memory-pivot primitives (Math.expm1 / Worker); NOT a verified 14.05 GoldHEN payload.",
+      "[AUDIT] netlify-hud.js -> Netlify iframe HUD script; unrelated to PS4 kernel/HEN privilege escalation.",
+      "[AUDIT] Unnamed binary -> Unreadable/corrupted or truncated bytes; unsafe to wire as a payload.",
+      "[ROOT-CAUSE] Missing compatible kernel exploit & signed/verified GoldHEN build for 14.05; UI/index changes alone cannot fix this."
+    ];
 
-<script>
-/* ===================== 2) الواجهة + السجل + محمل GoldHEN ===================== */
+    const logOutput = document.getElementById("logOutput");
+    const actionStatus = document.getElementById("actionStatus");
+    let entries = [...INITIAL_LOG];
 
-var __lastP = -1;
-var __errsEl = document.getElementById("errs");
-var __stEl   = document.getElementById("hdr-st");
-var __barEl  = document.getElementById("bar");
-var __fillEl = document.getElementById("fill");
-var __pctEl  = document.getElementById("pct");
-var __runEl  = document.getElementById("btn-run");
-var __running = false;
-
-function __ts(){
-  var d = new Date();
-  return String(d.getMinutes()).padStart(2,"0") + ":" +
-         String(d.getSeconds()).padStart(2,"0") + "." +
-         String(d.getMilliseconds()).padStart(3,"0");
-}
-function __append(text, cls){
-  if(!__errsEl) return;
-  var line = document.createElement("div");
-  if(cls) line.className = cls;
-  line.textContent = "[" + __ts() + "] " + text;
-  __errsEl.appendChild(line);
-  __errsEl.scrollTop = __errsEl.scrollHeight;
-}
-function __setStatus(text, cls){
-  if(!__stEl) return;
-  __stEl.textContent = text;
-  __stEl.className = "st" + (cls ? " " + cls : "");
-}
-function __setProgress(p){
-  if(__fillEl) __fillEl.style.width = p + "%";
-  if(__pctEl) __pctEl.textContent = p + "%";
-}
-
-/* نستبدل plog القديمة بالجديدة (لو الكود الأصلي عرّفها، هذه تتجاوزها) */
-function plog(tag, detail){
-  try{
-    if(detail !== undefined && detail !== null && String(detail).length){
-      __append(tag + " — " + String(detail), "dim");
+    function renderLog() {
+      logOutput.textContent = entries.join("\n");
     }
-    var p = (typeof __PMAP !== "undefined") ? __PMAP[tag] : undefined;
-    if(p === undefined) return;
-    if(p === 0){
-      __lastP = 0;
-      __setProgress(0);
-      if(__barEl) __barEl.className = "";
-      return;
+
+    function addEntry(level, msg) {
+      const ts = new Date().toISOString();
+      entries.push(`[${ts}] [${level}] ${msg}`);
+      renderLog();
     }
-    if(p <= __lastP) return;
-    __lastP = p;
-    __setProgress(p);
-    if(p >= 100){
-      __setStatus("OK", "ok");
-      if(__barEl) __barEl.className = "ok";
+
+    function bufferToHex(buffer) {
+      const bytes = new Uint8Array(buffer);
+      return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
     }
-  }catch(e){}
-}
-function __fail(msg){
-  __append("ERROR: " + msg, "bad");
-  __setStatus("ERROR", "bad");
-  if(__barEl) __barEl.className = "bad";
-  if(__runEl){ __runEl.disabled = false; __runEl.classList.remove("active"); }
-  __running = false;
-}
 
-window.addEventListener("error", function(e){
-  __fail((e && e.message) ? e.message : "unknown error");
-});
-window.addEventListener("unhandledrejection", function(e){
-  __fail("unhandled: " + (e && e.reason ? String(e.reason) : "unknown"));
-});
-
-document.getElementById("clear").addEventListener("click", function(){
-  __errsEl.innerHTML = "";
-  __lastP = -1;
-  __setProgress(0);
-  if(__barEl) __barEl.className = "";
-  __setStatus("READY", "");
-});
-
-function loadGoldHen(){
-  return new Promise(function(resolve, reject){
-    var CHUNK = 65536;
-    var url = "goldhen.bin?v=" + Date.now();
-    __append("loading goldhen.bin ...", "head");
-
-    if(typeof fetch === "function"){
-      var parts = [], offset = 0, total = -1;
-      function finalize(){
-        var len = parts.reduce(function(a,b){ return a + b.byteLength; }, 0);
-        var gb = new Uint8Array(len);
-        var off = 0;
-        for(var i=0;i<parts.length;i++){ gb.set(new Uint8Array(parts[i]), off); off += parts[i].byteLength; }
-        parts = null;
-        if(gb.length === 0) return reject(new Error("empty bin"));
-        window.__GOLDBIN = gb;
-        __append("goldhen.bin loaded: " + gb.length + " bytes", "ok");
-        resolve(gb);
+    async function sha256Buffer(arrayBuffer) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error("Web Crypto API (crypto.subtle) requires HTTPS or localhost.");
       }
-      function next(){
-        fetch(url, { headers: { "Range": "bytes=" + offset + "-" + (offset + CHUNK - 1) } })
-        .then(function(resp){
-          if(!resp.ok && resp.status !== 206) throw new Error("HTTP " + resp.status);
-          var cr = resp.headers.get("Content-Range");
-          if(cr){ var m = /\/(\d+)$/.exec(cr); if(m) total = parseInt(m[1], 10); }
-          return resp.arrayBuffer();
-        })
-        .then(function(buf){
-          if(!buf || buf.byteLength === 0) return finalize();
-          parts.push(buf);
-          offset += buf.byteLength;
-          __append("chunk " + parts.length + " (" + offset + " bytes)", "dim");
-          if(total > 0 && offset >= total) finalize();
-          else next();
-        })
-        .catch(function(err){
-          __append("fetch failed: " + err + " — trying XHR", "warn");
-          loadGoldHenXHR(resolve, reject);
-        });
+      const digest = await window.crypto.subtle.digest("SHA-256", arrayBuffer);
+      return bufferToHex(digest);
+    }
+
+    document.getElementById("verifyBtn").addEventListener("click", async () => {
+      const targets = ["rpc_worker.js", "netlify-hud.js"];
+      for (const name of targets) {
+        try {
+          const res = await fetch(`./${name}`, { cache: "no-store" });
+          if (!res.ok) {
+            addEntry("CHECK-MISS", `${name}: HTTP ${res.status} (presence check only)`);
+            continue;
+          }
+          const buf = await res.arrayBuffer();
+          const hash = await sha256Buffer(buf);
+          addEntry("SHA-256", `${name} (${buf.byteLength} bytes) -> ${hash}`);
+        } catch (err) {
+          addEntry("CHECK-ERR", `${name}: unreachable or Web Crypto unavailable (${err.message || err})`);
+        }
       }
-      next();
-    } else {
-      loadGoldHenXHR(resolve, reject);
-    }
-  });
-}
-function loadGoldHenXHR(resolve, reject){
-  try{
-    var xhr = new XMLHttpRequest();
-    xhr.open("GET", "goldhen.bin?v=" + Date.now(), true);
-    xhr.responseType = "arraybuffer";
-    xhr.onload = function(){
-      if(xhr.status < 200 || xhr.status >= 300) return reject(new Error("XHR HTTP " + xhr.status));
-      var gb = new Uint8Array(xhr.response);
-      xhr = null;
-      window.__GOLDBIN = gb;
-      __append("goldhen.bin loaded (XHR): " + gb.length + " bytes", "ok");
-      resolve(gb);
-    };
-    xhr.onerror = function(){ reject(new Error("XHR network error")); };
-    xhr.send();
-  }catch(e){ reject(e); }
-}
+      actionStatus.textContent = "اكتمل فحص الملفات المجاورة وتحديث SHA-256 في السجل.";
+    });
 
-__runEl.addEventListener("click", function(){
-  if(__running) return;
-  __running = true;
-  __runEl.disabled = true;
-  __runEl.classList.add("active");
-  __setStatus("RUNNING", "run");
-  __errsEl.innerHTML = "";
-  __lastP = -1;
-  __setProgress(0);
-  if(__barEl) __barEl.className = "";
-  __append("=== START ===", "head");
+    document.getElementById("localFilesInput").addEventListener("change", async (event) => {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
 
-  try{
-    if(typeof window.run === "function") run();
-    else if(typeof run === "function") run();
-    else throw new Error("run() not defined — paste exploit code in section 1");
-  }catch(e){ __fail("run() threw: " + e); return; }
+      for (const file of files) {
+        try {
+          const buf = await file.arrayBuffer();
+          const hash = await sha256Buffer(buf);
+          addEntry("LOCAL-SHA-256", `${file.name} (${file.size} bytes) -> ${hash}`);
+        } catch (err) {
+          addEntry("LOCAL-ERR", `${file.name}: failed to compute SHA-256 (${err.message || err})`);
+        }
+      }
+      actionStatus.textContent = `تمت إضافة SHA-256 لعدد ${files.length} ملف محلي إلى السجل.`;
+      event.target.value = "";
+    });
 
-  var waited = 0;
-  var iv = setInterval(function(){
-    if(window.RW_READY){
-      clearInterval(iv);
-      __append("RW ready — loading goldhen.bin", "ok");
-      loadGoldHen().then(function(gb){
-        __append("goldhen.bin ready (" + gb.length + " bytes)", "ok");
-        __setStatus("OK", "ok");
-        if(__barEl) __barEl.className = "ok";
-        __running = false;
-      }).catch(function(err){ __fail("goldhen load: " + err); });
-    } else if(waited > 60000){
-      clearInterval(iv);
-      __fail("timeout waiting for RW (60s)");
-    }
-    waited += 200;
-  }, 200);
-});
-</script>
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(entries.join("\n"));
+        actionStatus.textContent = "تم نسخ السجل (شامل SHA-256) إلى الحافظة.";
+      } catch {
+        actionStatus.textContent = "تعذر النسخ التلقائي؛ حدد النص داخل صندوق السجل وانسخه يدويًا.";
+      }
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const blob = new Blob([entries.join("\n") + "\n"], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "diagnostic-log.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+      actionStatus.textContent = "تم تنزيل diagnostic-log.txt مع قيم SHA-256.";
+    });
+
+    renderLog();
+  </script>
 </body>
 </html>
