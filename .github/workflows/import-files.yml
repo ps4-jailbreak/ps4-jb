@@ -1,0 +1,50 @@
+name: Import PS4 JB files
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download, extract, and remove ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP_URL="https://github.com/X-F1REBALL-X/ps4-jb/archive/refs/heads/master.zip"
+
+          curl -fL "$ZIP_URL" -o source.zip
+          mkdir extracted
+          unzip -q source.zip -d extracted
+          rm -f source.zip
+
+          SOURCE_DIR="$(find extracted -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          if [ -z "$SOURCE_DIR" ]; then
+            echo "Could not find the extracted project directory."
+            exit 1
+          fi
+
+          cp -a "$SOURCE_DIR"/. .
+          rm -rf extracted
+
+      - name: Commit extracted files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No file changes to commit."
+            exit 0
+          fi
+
+          git commit -m "Import PS4 JB project files"
+          git push
